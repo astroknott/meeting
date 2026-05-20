@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>360 MD — Website Strategy · Meeting 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #FAFAF8;
+  --white:  #FFFFFF;
+  --ink:    #111111;
+  --mid:    #555555;
+  --muted:  #999999;
+  --rule:   #E8E8E4;
+  --accent: #1B4FD8;
+  --warn:   #B45309;
+  --r:      9px;
+  zoom: 1.12;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width:100%; height:100%; background:var(--bg); color:var(--ink); font-family:'Inter',system-ui,sans-serif; overflow:hidden; }
+
+#deck { position:fixed; inset:0; display:flex; flex-direction:column; }
+
+#topbar {
+  flex:0 0 44px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; border-bottom:1px solid var(--rule);
+  font-size:14px; color:var(--muted); user-select:none; letter-spacing:.03em;
+}
+#topbar strong { color:var(--ink); font-weight:700; }
+
+#slides { flex:1; position:relative; overflow:hidden; }
+
+.slide {
+  position:absolute; inset:0; padding:40px 64px 20px;
+  display:flex; flex-direction:column;
+  opacity:0; transform:translateY(14px);
+  transition:opacity .3s ease, transform .3s ease;
+  pointer-events:none; overflow-y:auto;
+}
+.slide.active { opacity:1; transform:translateY(0); pointer-events:all; }
+.slide.exit   { opacity:0; transform:translateY(-10px); transition-duration:.2s; }
+
+#nav { flex:0 0 44px; display:flex; align-items:center; justify-content:center; gap:8px; border-top:1px solid var(--rule); }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--rule); cursor:pointer; transition:all .2s; position:relative; }
+.dot:hover::after { content:attr(data-label); position:absolute; bottom:15px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:3px 8px; border-radius:4px; font-size:13px; white-space:nowrap; font-family:'Inter',sans-serif; pointer-events:none; }
+.dot.active { background:var(--ink); transform:scale(1.3); }
+.nav-btn { background:none; border:1px solid var(--rule); color:var(--muted); cursor:pointer; width:28px; height:28px; border-radius:5px; font-size:14px; transition:all .15s; margin:0 6px; }
+.nav-btn:hover { border-color:var(--ink); color:var(--ink); }
+
+.step {
+  opacity:0; transform:translateY(12px);
+  transition:opacity .28s ease, transform .28s ease;
+  pointer-events:none;
+}
+.step.on { opacity:1; transform:translateY(0); pointer-events:all; }
+
+.lbl { font-size:14px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+.hero { font-size:63px; font-weight:900; line-height:1.06; color:var(--ink); margin-bottom:22px; }
+.hero .hi { color:var(--accent); }
+h3 { font-size:20px; font-weight:700; margin-bottom:6px; }
+p  { font-size:19px; line-height:1.65; color:var(--mid); }
+.small { font-size:15px; color:var(--muted); }
+
+.col { display:flex; flex-direction:column; gap:14px; }
+.cols-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+.card { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:20px 22px; display:flex; flex-direction:column; }
+
+.quote { border-left:3px solid var(--ink); padding:20px 26px; background:var(--white); border-radius:0 var(--r) var(--r) 0; }
+.quote p { font-size:24px; line-height:1.6; font-style:italic; color:var(--ink); }
+.quote .attr { margin-top:14px; font-size:15px; font-weight:700; color:var(--muted); font-style:normal; letter-spacing:.06em; }
+
+.pillar-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.pillar { border-radius:var(--r); padding:28px 26px; display:flex; flex-direction:column; }
+.pillar.p-blue  { border:2px solid #1B4FD8; background:#EEF2FF; }
+.pillar.p-green { border:2px solid #059669; background:#ECFDF5; }
+.pillar.p-amber { border:2px solid #D97706; background:#FFFBEB; }
+.pillar-n { font-size:14px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; margin-bottom:14px; }
+.pillar.p-blue  .pillar-n { color:#1B4FD8; }
+.pillar.p-green .pillar-n { color:#059669; }
+.pillar.p-amber .pillar-n { color:#D97706; }
+.pillar-title { font-size:31px; font-weight:900; color:var(--ink); line-height:1.2; margin-bottom:10px; }
+.pillar p { font-size:17px; }
+
+.arch-box { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:22px 24px; }
+.arch-box .box-lbl { font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+.domain-list { display:flex; flex-direction:column; gap:8px; }
+.domain { font-family:ui-monospace,monospace; font-size:15px; font-weight:600; padding:7px 13px; border-radius:6px; border:1px solid var(--rule); color:var(--muted); background:var(--bg); }
+.domain.bad { color:var(--warn); border-color:#F3D5A3; background:#FFFBF0; }
+.domain-note { font-size:14px; color:var(--muted); margin-top:10px; }
+.tree-root { font-family:ui-monospace,monospace; font-size:16px; font-weight:800; padding:10px 16px; border-radius:7px; border:2px solid var(--accent); color:var(--accent); background:#EEF2FF; text-align:center; margin-bottom:10px; }
+.tree-row { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+.tree-branch { font-family:ui-monospace,monospace; font-size:14px; font-weight:600; text-align:center; padding:7px 5px; border-radius:6px; border:1px solid var(--rule); color:var(--muted); background:var(--bg); }
+.tree-note { font-size:13px; color:var(--muted); text-align:center; margin-top:8px; }
+
+.why-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.why-item { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:19px 21px; }
+.why-n { font-size:30px; font-weight:900; color:var(--rule); line-height:1; margin-bottom:10px; }
+.why-item h3 { font-size:19px; margin-bottom:5px; }
+.why-item p { font-size:16px; }
+
+.alert-box { background:#FFFBF0; border:1px solid #F3D5A3; border-radius:var(--r); padding:16px 20px; }
+.alert-box p { font-size:17px; color:#78350F; line-height:1.55; }
+.alert-box code { font-family:ui-monospace,monospace; font-size:.85em; background:#FEF3C7; padding:1px 5px; border-radius:3px; }
+
+.portfolio-cols { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; align-items:start; }
+.pf-col { display:flex; flex-direction:column; }
+.pf-col-label { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+.pf-card { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:16px 18px; }
+.pf-card-role { font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.pf-card-name { font-size:26px; font-weight:900; }
+.pf-card-desc { font-size:14px; color:var(--muted); margin-top:3px; }
+.pf-card.pf-entry .pf-card-name { color:var(--ink); }
+.pf-card.pf-upsell { border-color:#C7D7FD; background:#EEF2FF; }
+.pf-card.pf-upsell .pf-card-name { color:var(--accent); }
+.pf-card.pf-opt .pf-card-name { color:var(--muted); }
+.pf-arrow-down { text-align:center; font-size:20px; color:var(--rule); padding:6px 0; line-height:1; }
+.pf-open-q { border:1.5px dashed var(--rule); border-radius:var(--r); padding:20px 18px; font-size:19px; font-style:italic; color:var(--muted); line-height:1.5; background:var(--bg); }
+
+.scope-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.sc { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:22px 24px; display:flex; flex-direction:column; }
+.sc-top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.sc-name { font-size:30px; font-weight:900; }
+.sc-pts { display:flex; flex-direction:column; gap:9px; }
+.sc-pt { font-size:17px; color:var(--mid); display:flex; gap:10px; line-height:1.4; }
+.sc-pt::before { content:'·'; color:var(--rule); flex-shrink:0; font-size:21px; line-height:1.2; }
+.sc-pt strong { color:var(--ink); font-weight:600; }
+.sc-foot { font-size:14px; color:var(--warn); margin-top:12px; padding-top:10px; border-top:1px solid var(--rule); font-weight:600; }
+
+.block-list { display:flex; flex-direction:column; gap:12px; }
+.block-item { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:20px 24px; display:flex; flex-direction:column; }
+.block-name { font-size:21px; font-weight:800; margin-bottom:5px; }
+.block-desc { font-size:17px; color:var(--mid); line-height:1.55; }
+
+.badge { display:inline-block; font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:3px 9px; border-radius:4px; }
+.badge-green  { background:#D1FAE5; color:#065F46; }
+.badge-amber  { background:#FEF3C7; color:#78350F; }
+.badge-blue   { background:#DBEAFE; color:#1E40AF; }
+.badge-flight { background:#E0F2FE; color:#0369A1; }
+code { font-family:ui-monospace,monospace; font-size:.85em; background:var(--bg); padding:1px 5px; border-radius:3px; border:1px solid var(--rule); }
+
+/* ── notes drawer ── */
+#notes-overlay { position:fixed; inset:0; background:rgba(0,0,0,.15); opacity:0; pointer-events:none; transition:opacity .25s; z-index:90; }
+#notes-overlay.open { opacity:1; pointer-events:all; }
+
+#notes-drawer { position:fixed; top:0; right:0; bottom:0; width:460px; background:var(--white); border-left:1px solid var(--rule); transform:translateX(100%); transition:transform .3s ease; z-index:100; display:flex; flex-direction:column; }
+#notes-drawer.open { transform:translateX(0); }
+
+#drawer-header { padding:18px 24px; border-bottom:1px solid var(--rule); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+#drawer-header-title { font-size:16px; font-weight:700; }
+#drawer-close { background:none; border:none; cursor:pointer; font-size:24px; line-height:1; color:var(--muted); padding:0 4px; }
+#drawer-close:hover { color:var(--ink); }
+#notes-drawer-body { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.meeting-notes-ta {
+  flex:1; width:100%; resize:none; border:none; outline:none;
+  padding:22px 24px; font-family:'Inter',sans-serif;
+  font-size:15px; line-height:1.65; color:var(--ink); background:var(--white);
+}
+.meeting-notes-ta::placeholder { color:#CCC; }
+
+.notes-btn { background:none; border:1px solid var(--rule); border-radius:5px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; padding:4px 12px; letter-spacing:.04em; transition:all .15s; }
+.notes-btn:hover { border-color:var(--ink); color:var(--ink); }
+.notes-btn.has-notes { border-color:#C7D7FD; color:var(--accent); background:#EEF2FF; }
+
+.agenda-btn { cursor:pointer; padding:9px 16px; border:1px solid var(--rule); border-radius:7px; font-size:15px; font-weight:600; color:var(--muted); transition:all .15s; background:var(--white); }
+.agenda-btn:hover { color:var(--ink); border-color:var(--ink); }
+
+/* ── lifecycle ── */
+.lc-flow { display:grid; grid-template-columns:1fr 36px 1fr 36px 1fr 36px 1fr; gap:0; align-items:start; margin-bottom:14px; }
+.lc-arrow { display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--rule); padding-top:52px; }
+.lc-stage { background:var(--white); border:1px solid var(--rule); border-radius:var(--r); padding:18px 16px; display:flex; flex-direction:column; }
+.lc-stage-seq { font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.lc-stage-name { font-size:26px; font-weight:900; color:var(--ink); margin-bottom:8px; line-height:1.1; }
+.lc-stage-desc { font-size:14px; color:var(--mid); line-height:1.5; flex:1; margin-bottom:14px; }
+.lc-product-tag { display:inline-block; font-size:13px; font-weight:800; padding:4px 11px; border-radius:5px; background:var(--bg); border:1px solid var(--rule); color:var(--ink); }
+.lc-foundation { background:#EEF2FF; border:2px solid var(--accent); border-radius:var(--r); padding:16px 22px; display:flex; align-items:center; gap:18px; margin-bottom:10px; }
+.lc-foundation-label { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); flex-shrink:0; }
+.lc-foundation-name { font-size:20px; font-weight:900; color:var(--accent); flex-shrink:0; }
+.lc-foundation-sep { width:1px; height:26px; background:#C7D7FD; flex-shrink:0; }
+.lc-foundation-desc { font-size:14px; color:#3B5FC4; line-height:1.5; }
+.lc-wrss-note { font-size:14px; color:var(--muted); padding:11px 16px; border:1.5px dashed var(--rule); border-radius:7px; background:var(--bg); line-height:1.5; }
+.lc-wrss-note strong { color:var(--ink); }
+
+@media (max-width: 768px) {
+  /* ── slide chrome ── */
+  .slide { padding: 22px 18px 16px; }
+  #topbar { padding: 0 16px; }
+  #topbar > span:nth-child(2) { display: none; }
+
+  /* ── type scale ── */
+  .hero          { font-size: 36px !important; }
+  p              { font-size: 16px; }
+  .lbl           { font-size: 12px; }
+  .small         { font-size: 13px; }
+  .quote p       { font-size: 18px; }
+  .pillar-title  { font-size: 24px; }
+  .pillar p      { font-size: 15px; }
+  .sc-name       { font-size: 24px; }
+  .sc-pt         { font-size: 15px; }
+  .block-name    { font-size: 18px; }
+  .block-desc    { font-size: 15px; }
+  .why-n         { font-size: 24px; }
+  .why-item h3   { font-size: 17px; }
+  .why-item p    { font-size: 15px; }
+  .pf-card-name  { font-size: 20px; }
+  .pf-open-q     { font-size: 16px; }
+  .alert-box p   { font-size: 15px; }
+  .tree-root     { font-size: 13px; }
+  .domain        { font-size: 13px; }
+
+  /* ── multi-column grids → single column ── */
+  .cols-2,
+  .pillar-grid,
+  .why-row,
+  .scope-grid,
+  .portfolio-cols { grid-template-columns: 1fr; }
+
+  /* tree inside recommended box → 2 cols ── */
+  .tree-row { grid-template-columns: 1fr 1fr; }
+
+  /* ── arch comparison → vertical stack ── */
+  .arch-compare         { flex-direction: column; }
+  .arch-rhs             { flex-shrink: 1 !important; width: 100%; }
+  .arch-box-rec         { width: auto !important; flex: 1; }
+
+  /* ── cover agenda → 2-column equal grid ── */
+  .agenda-grid {
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+  }
+  .agenda-btn { font-size: 13px; padding: 8px 12px; }
+
+  /* ── notes drawer → full width ── */
+  #notes-drawer { width: 100%; }
+
+  /* ── pillar padding ── */
+  .pillar { padding: 20px 18px; }
+  .sc     { padding: 18px 18px; }
+  .block-item { padding: 16px 18px; }
+  .arch-box   { padding: 16px 18px; }
+  .lc-flow { grid-template-columns: 1fr; }
+  .lc-arrow { display: none; }
+  .lc-foundation { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .lc-foundation-sep { width: 100%; height: 1px; }
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<div id="topbar">
+  <strong>360 Media Direct</strong>
+  <span>Website Strategy &nbsp;·&nbsp; Meeting 3</span>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span id="counter">1 / 7</span>
+    <button class="notes-btn" id="notes-btn" onclick="toggleDrawer()">Notes</button>
+  </div>
+</div>
+
+<div id="slides">
+
+<!-- ══ S1: COVER ══ -->
+<div class="slide active" id="s1">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:640px">
+    <div class="lbl">Meeting 3 &nbsp;·&nbsp; May 2026 &nbsp;·&nbsp; 60 min</div>
+    <div class="hero" style="margin-bottom:28px">Website<br><span class="hi">Strategy</span><br>Session</div>
+    <div class="agenda-grid" style="display:grid;grid-template-columns:repeat(3,auto);gap:9px;width:fit-content;margin-bottom:32px">
+      <div class="agenda-btn" onclick="goTo(1)">01 &nbsp; Recap</div>
+      <div class="agenda-btn" onclick="goTo(2)">02 &nbsp; Direction</div>
+      <div class="agenda-btn" onclick="goTo(3)">03 &nbsp; Our Recommendation</div>
+      <div class="agenda-btn" onclick="goTo(4)">04 &nbsp; The Audience Lifecycle</div>
+      <div class="agenda-btn" onclick="goTo(5)">05 &nbsp; Customer Journeys</div>
+      <div class="agenda-btn" onclick="goTo(6)">06 &nbsp; What We're Building</div>
+      <div class="agenda-btn" onclick="goTo(7)">07 &nbsp; What We Need</div>
+    </div>
+    <div class="small" style="display:flex;gap:10px;align-items:center">
+      <kbd style="background:var(--white);border:1px solid var(--rule);padding:3px 8px;border-radius:4px;font-family:monospace">→</kbd>
+      <kbd style="background:var(--white);border:1px solid var(--rule);padding:3px 8px;border-radius:4px;font-family:monospace">←</kbd>
+      <kbd style="background:var(--white);border:1px solid var(--rule);padding:3px 8px;border-radius:4px;font-family:monospace">F</kbd>
+      <kbd style="background:var(--white);border:1px solid var(--rule);padding:3px 8px;border-radius:4px;font-family:monospace">N</kbd>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2: RECAP ══ -->
+<div class="slide" id="s-recap">
+  <div class="lbl">01 &nbsp;·&nbsp; Recap</div>
+  <div class="hero" style="margin-bottom:24px">What we've heard<br><span class="hi">so far.</span></div>
+  <div class="col">
+
+    <div class="quote step" data-note-id="recap-swot" data-note-label="SWOT Finding" data-note-section="Recap">
+      <p>"The website functions more as a brochure than a conversion engine. The user experience does not guide prospects effectively toward action."</p>
+      <div class="attr">360 Media Direct SWOT &nbsp;·&nbsp; Cross-portfolio finding</div>
+    </div>
+
+    <div class="cols-2 step">
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px">bPerx</div>
+        <p style="font-size:16px">"Lacks a dedicated, fully developed web presence — limited content, SEO, and educational materials."</p>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px">AdSmith</div>
+        <p style="font-size:16px">"Does not effectively drive conversions. In some cases, functionality may be broken or unclear."</p>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px">ClickNRead</div>
+        <p style="font-size:16px">"Messaging lacks clarity across multiple audiences — publishers, advertisers, readers, and commercial buyers."</p>
+      </div>
+      <div class="card" style="padding:16px 18px">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px">WRSS</div>
+        <p style="font-size:16px">"Lacks a robust digital presence. Messaging may not resonate with modern, digital-first marketers."</p>
+      </div>
+    </div>
+
+    <div class="quote step" data-note-id="recap-brian" data-note-label="Brian — Brand Vision" data-note-section="Recap">
+      <p>"I would love if we got to a point where we are referencing 360 Media Direct and these are just product offerings."</p>
+      <div class="attr">Brian &nbsp;·&nbsp; Meeting 2</div>
+    </div>
+
+    <div class="quote step">
+      <p>"360 Media Direct — 'Marketing Right'. We create audiences, engage audiences, grow audiences, and monetize audiences."</p>
+      <div class="attr">Kelly</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ S3: DIRECTION ══ -->
+<div class="slide" id="s-direction">
+  <div class="lbl">02 &nbsp;·&nbsp; Direction</div>
+  <div class="hero" style="margin-bottom:28px">Three pillars driving<br><span class="hi">this engagement.</span></div>
+  <div class="pillar-grid">
+
+    <div class="pillar p-blue step" data-note-id="pillar-consolidation" data-note-label="Brand Consolidation" data-note-section="Direction">
+      <div class="pillar-n">01</div>
+      <div class="pillar-title">Brand Consolidation</div>
+      <p>One home for 360 Media Direct. Four products under a single roof — unified presence, shared authority.</p>
+    </div>
+
+    <div class="pillar p-green step" data-note-id="pillar-inbound" data-note-label="Inbound Growth" data-note-section="Direction">
+      <div class="pillar-n">02</div>
+      <div class="pillar-title">Inbound Growth</div>
+      <p>Stop relying on direct outreach alone. Build a web presence that brings qualified prospects in without a phone call.</p>
+    </div>
+
+    <div class="pillar p-amber step" data-note-id="pillar-crosssell" data-note-label="Cross-sell Discovery" data-note-section="Direction">
+      <div class="pillar-n">03</div>
+      <div class="pillar-title">Cross-sell Discovery</div>
+      <p>Cross-sell today happens on the phone. The web should enable it at scale — product to product, without a sales rep in the room.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ S4: RECOMMENDATION ══ -->
+<div class="slide" id="s-rec">
+  <div class="lbl">03 &nbsp;·&nbsp; Our Recommendation</div>
+  <div class="hero" style="margin-bottom:18px">One domain.<br><span class="hi">Four products.</span></div>
+
+  <div class="arch-compare step" style="display:flex;align-items:stretch;gap:0;margin-bottom:16px">
+    <div class="arch-box" style="flex:0 0 200px;opacity:0.55;background:var(--bg);font-size:0.85em">
+      <div class="box-lbl">Today</div>
+      <div class="domain-list">
+        <div class="domain bad">adsmith.co</div>
+        <div class="domain bad">clicknread.com</div>
+        <div class="domain">360mediadirect.com/bperx</div>
+        <div class="domain">360mediadirect.com/wrss</div>
+      </div>
+      <div class="domain-note">Fragmented authority. No cross-brand navigation.</div>
+    </div>
+    <div class="arch-rhs" style="display:flex;align-items:center;flex:1">
+      <div class="arch-arrow-sep" style="width:44px;text-align:center;font-size:26px;color:var(--rule)">→</div>
+      <div class="arch-box arch-box-rec" style="flex:1;border:2px solid var(--accent);background:#EEF2FF">
+        <div class="box-lbl" style="color:var(--accent);font-size:15px">Recommended</div>
+        <div class="tree-root">360mediadirect.com</div>
+        <div class="tree-row">
+          <div class="tree-branch">/bperx</div>
+          <div class="tree-branch">/adsmith</div>
+          <div class="tree-branch">/clicknread</div>
+          <div class="tree-branch">/wrss</div>
+        </div>
+        <div class="tree-note">existing urls redirect to new structure</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="why-row step" style="margin-bottom:14px">
+    <div class="why-item">
+      <div class="why-n">01</div>
+      <h3>Cross-sell on the web</h3>
+      <p>A visitor on any brand can discover the others through navigation — not by leaving the site.</p>
+    </div>
+    <div class="why-item">
+      <div class="why-n">02</div>
+      <h3>Easier consolidation later</h3>
+      <p>The AdSmith + bPerx merger is already on the roadmap. Building more domain separation now makes it harder, not easier.</p>
+    </div>
+    <div class="why-item">
+      <div class="why-n">03</div>
+      <h3>SEO authority</h3>
+      <p>Every backlink builds at 360mediadirect.com — not split across thin domains that can't rank independently.</p>
+    </div>
+  </div>
+
+  <div class="alert-box step" data-note-id="rec-cnr-branch" data-note-label="ClickNRead Branch" data-note-section="Our Recommendation">
+    <p><strong>Pause for clarity:</strong> There's an in-progress ClickNRead migration branch currently targeting <code>clicknread.com</code>. Before we go further — what's the current status of that branch? Is its direction locked in, or is this the moment to redirect it?</p>
+  </div>
+</div>
+
+<!-- ══ S4: THE AUDIENCE LIFECYCLE ══ -->
+<div class="slide" id="s-lifecycle">
+  <div class="lbl">04 &nbsp;·&nbsp; Product Portfolio</div>
+  <div class="hero" style="font-size:46px;margin-bottom:4px">The Audience<br><span class="hi">Lifecycle.</span></div>
+  <p style="margin-bottom:20px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Create &nbsp;·&nbsp; Engage &nbsp;·&nbsp; Grow &nbsp;·&nbsp; Monetize</p>
+
+  <div class="lc-flow step">
+    <div class="lc-stage">
+      <div class="lc-stage-seq">01</div>
+      <div class="lc-stage-name">Create</div>
+      <div class="lc-stage-desc">Build an audience from scratch — acquisition, reach, new subscriber growth.</div>
+      <div class="lc-product-tag">bPerx</div>
+    </div>
+    <div class="lc-arrow">→</div>
+    <div class="lc-stage">
+      <div class="lc-stage-seq">02</div>
+      <div class="lc-stage-name">Engage</div>
+      <div class="lc-stage-desc">Keep that audience active and invested — rewards, loyalty, content that earns attention.</div>
+      <div class="lc-product-tag">bPerx</div>
+    </div>
+    <div class="lc-arrow">→</div>
+    <div class="lc-stage">
+      <div class="lc-stage-seq">03</div>
+      <div class="lc-stage-name">Grow</div>
+      <div class="lc-stage-desc">Expand reach, drive new leads, and build audience scale through performance media.</div>
+      <div class="lc-product-tag">AdSmith</div>
+    </div>
+    <div class="lc-arrow">→</div>
+    <div class="lc-stage">
+      <div class="lc-stage-seq">04</div>
+      <div class="lc-stage-name">Monetize</div>
+      <div class="lc-stage-desc">Turn audience attention into revenue — for every client, across every product.</div>
+      <div class="lc-product-tag">AdSmith</div>
+    </div>
+  </div>
+
+  <div class="lc-foundation step">
+    <div class="lc-foundation-label">Foundation</div>
+    <div class="lc-foundation-name">ClickNRead</div>
+    <div class="lc-foundation-sep"></div>
+    <div class="lc-foundation-desc">The digital transformation layer — digitizes every content touchpoint across all four stages. Works with any client, extends any product.</div>
+  </div>
+
+  <div class="lc-wrss-note step">
+    <strong>WRSS</strong> — print distribution network. Standalone today; feeds audience growth opportunities across brands when positioned as a reach channel.
+  </div>
+</div>
+
+<!-- ══ S5: PRODUCT PORTFOLIO ══ -->
+<div class="slide" id="s-portfolio">
+  <div class="lbl">05 &nbsp;·&nbsp; Product Portfolio</div>
+  <div class="hero" style="font-size:50px;margin-bottom:20px">Customer<br><span class="hi">Journeys.</span></div>
+
+  <div class="portfolio-cols" style="grid-template-columns:1fr 1fr 1fr;align-items:stretch">
+
+    <div class="pf-col step" data-note-id="pf-magazine" data-note-label="Magazine Path" data-note-section="Product Portfolio">
+      <div class="pf-col-label">Magazine Clients</div>
+      <div class="pf-card pf-entry">
+        <div class="pf-card-role">Entry</div>
+        <div class="pf-card-name">bPerx</div>
+        <div class="pf-card-desc">Subscriber acquisition, rewards</div>
+      </div>
+      <div class="pf-arrow-down">↓</div>
+      <div class="pf-card pf-upsell">
+        <div class="pf-card-role">Upsell</div>
+        <div class="pf-card-name">ClickNRead</div>
+        <div class="pf-card-desc">Digitize the publication</div>
+      </div>
+      <div class="pf-arrow-down">↓</div>
+      <div class="pf-card pf-opt">
+        <div class="pf-card-role">Also available</div>
+        <div class="pf-card-name">WRSS</div>
+        <div class="pf-card-desc">Waiting room placement</div>
+      </div>
+    </div>
+
+    <div class="pf-col step" data-note-id="pf-nonmag" data-note-label="Non-Magazine Path" data-note-section="Product Portfolio">
+      <div class="pf-col-label">Non-Magazine Clients</div>
+      <div class="pf-card pf-entry">
+        <div class="pf-card-role">Entry</div>
+        <div class="pf-card-name">AdSmith</div>
+        <div class="pf-card-desc">Performance network, lead gen</div>
+      </div>
+      <div class="pf-arrow-down">↓</div>
+      <div class="pf-card pf-upsell">
+        <div class="pf-card-role">Upsell</div>
+        <div class="pf-card-name">ClickNRead</div>
+        <div class="pf-card-desc">Digitize any content</div>
+      </div>
+      <div class="pf-arrow-down">↓</div>
+      <div class="pf-card pf-opt">
+        <div class="pf-card-role">Also available</div>
+        <div class="pf-card-name">WRSS</div>
+        <div class="pf-card-desc">Waiting room placement</div>
+      </div>
+    </div>
+
+    <div class="pf-col step" data-note-id="pf-openq" data-note-label="Open Question" data-note-section="Product Portfolio">
+      <div class="pf-col-label">&nbsp;</div>
+      <div class="pf-open-q" style="flex:1">Did we miss any journeys?</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ S6: WHAT WE'RE BUILDING ══ -->
+<div class="slide" id="s-building">
+  <div class="lbl">05 &nbsp;·&nbsp; What We're Building</div>
+  <div class="hero" style="font-size:50px;margin-bottom:16px">Scope <span class="hi">per brand</span></div>
+  <div class="scope-grid">
+
+    <div class="sc" data-note-id="scope-bperx" data-note-label="bPerx" data-note-section="Brand Scope">
+      <div class="sc-top">
+        <div class="sc-name">bPerx</div>
+        <div style="display:flex;gap:6px"><span class="badge badge-green">Greenfield</span><span class="badge badge-blue">70% Revenue</span></div>
+      </div>
+      <div class="sc-pts">
+        <div class="sc-pt">Magazine entry point — new page set, not a migration</div>
+        <div class="sc-pt">Pages should surface ClickNRead + WRSS as natural next steps</div>
+      </div>
+    </div>
+
+    <div class="sc step" data-note-id="scope-adsmith" data-note-label="AdSmith" data-note-section="Brand Scope">
+      <div class="sc-top">
+        <div class="sc-name">AdSmith</div>
+        <div style="display:flex;gap:6px"><span class="badge badge-amber">Migration</span><span class="badge badge-blue">Most Runway</span></div>
+      </div>
+      <div class="sc-pts">
+        <div class="sc-pt">Non-magazine entry point — migrate off adsmith.co</div>
+        <div class="sc-pt">Phase 1: parity migration &nbsp;·&nbsp; Phase 2: per-audience conversion</div>
+      </div>
+      <div class="sc-foot">⚠ Blocked — access needed before sizing</div>
+    </div>
+
+    <div class="sc step" data-note-id="scope-cnr" data-note-label="ClickNRead" data-note-section="Brand Scope">
+      <div class="sc-top">
+        <div class="sc-name">ClickNRead</div>
+        <div style="display:flex;gap:6px"><span class="badge badge-amber">Migration</span><span class="badge badge-flight">In Flight</span></div>
+      </div>
+      <div class="sc-pts">
+        <div class="sc-pt">Migration in progress — full audience routing already built</div>
+        <div class="sc-pt">Horizontal add-on — "extends what you're already doing with us"</div>
+        <div class="sc-pt">Continue migration — confirm direction?</div>
+      </div>
+    </div>
+
+    <div class="sc step" data-note-id="scope-wrss" data-note-label="WRSS" data-note-section="Brand Scope">
+      <div class="sc-top">
+        <div class="sc-name">WRSS</div>
+        <div style="display:flex;gap:6px"><span class="badge badge-green">Greenfield</span><span class="badge badge-blue">Profitable</span></div>
+      </div>
+      <div class="sc-pts">
+        <div class="sc-pt">Standalone audience — new page set, not a migration</div>
+        <div class="sc-pt">ClickNRead is the natural upsell — digitize what WRSS distributes</div>
+        <div class="sc-pt">Leave room for expansion: hotels, airport lounges, Four Seasons</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ S7: WHAT WE NEED ══ -->
+<div class="slide" id="s-needs">
+  <div class="lbl">06 &nbsp;·&nbsp; What We Need</div>
+  <div class="hero" style="font-size:50px;margin-bottom:20px">Access <span class="hi">blockers</span></div>
+  <div class="block-list">
+
+    <div class="block-item" data-note-id="bl-access" data-note-label="Site Access" data-note-section="Blockers">
+      <div class="block-name">Admin access — ClickNRead + AdSmith</div>
+      <div class="block-desc">Prerequisite for both migrations. Can't size either engagement without it.</div>
+    </div>
+
+    <div class="block-item step" data-note-id="bl-analytics" data-note-label="Analytics Access" data-note-section="Blockers">
+      <div class="block-name">Analytics — AdSmith + ClickNRead (GA4 / GSC)</div>
+      <div class="block-desc">Need to evaluate current traffic to understand the migration path properly. Expected post-migration dip (10–30%, 4–8 weeks) needs to be agreed in writing before launch.</div>
+    </div>
+
+    <div class="block-item step" data-note-id="bl-branding" data-note-label="Branding Scope" data-note-section="Blockers">
+      <div class="block-name">Branding scope</div>
+      <div class="block-desc">Is there existing brand direction to work from — or is there greenfield brand discovery needed? bPerx and WRSS builds can't start without this answer.</div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<div id="nav">
+  <button class="nav-btn" onclick="prev()">←</button>
+  <div class="dot active" data-label="Cover" onclick="goTo(0)"></div>
+  <div class="dot" data-label="Recap" onclick="goTo(1)"></div>
+  <div class="dot" data-label="Direction" onclick="goTo(2)"></div>
+  <div class="dot" data-label="Our Recommendation" onclick="goTo(3)"></div>
+  <div class="dot" data-label="The Audience Lifecycle" onclick="goTo(4)"></div>
+  <div class="dot" data-label="Customer Journeys" onclick="goTo(5)"></div>
+  <div class="dot" data-label="What We're Building" onclick="goTo(6)"></div>
+  <div class="dot" data-label="What We Need" onclick="goTo(7)"></div>
+  <button class="nav-btn" onclick="next()">→</button>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ══ NOTES DRAWER ══ -->
+<div id="notes-overlay" onclick="toggleDrawer()"></div>
+<div id="notes-drawer">
+  <div id="drawer-header">
+    <div id="drawer-header-title">Meeting Notes</div>
+    <button id="drawer-close" onclick="toggleDrawer()">×</button>
+  </div>
+  <div id="notes-drawer-body">
+    <textarea id="meeting-notes-ta" class="meeting-notes-ta" placeholder="Meeting notes..."></textarea>
+  </div>
+</div>
+
+<script>
+const slides  = Array.from(document.querySelectorAll('.slide'))
+const dots    = Array.from(document.querySelectorAll('.dot'))
+const counter = document.getElementById('counter')
+const stepEls = slides.map(s => Array.from(s.querySelectorAll('.step')))
+
+let cur  = 0
+let step = 0
+
+function revealStep(slideIdx, n) {
+  stepEls[slideIdx].forEach((el, i) => el.classList.toggle('on', i < n))
+}
+
+function goTo(n, revealAll = false) {
+  const prev = cur
+  slides[prev].classList.remove('active')
+  slides[prev].classList.add('exit')
+  dots[prev].classList.remove('active')
+  setTimeout(() => slides[prev].classList.remove('exit'), 250)
+
+  cur  = Math.max(0, Math.min(n, slides.length - 1))
+  step = revealAll ? stepEls[cur].length : 0
+  revealStep(cur, step)
+
+  slides[cur].classList.add('active')
+  dots[cur].classList.add('active')
+  counter.textContent = `${cur + 1} / ${slides.length}`
+  save()
+}
+
+function next() {
+  const max = stepEls[cur].length
+  if (step < max) { stepEls[cur][step].classList.add('on'); step++; save() }
+  else if (cur < slides.length - 1) goTo(cur + 1, false)
+}
+
+function prev() {
+  if (step > 0) { step--; stepEls[cur][step].classList.remove('on'); save() }
+  else if (cur > 0) goTo(cur - 1, true)
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next() }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); prev() }
+  if (e.key === 'f' || e.key === 'F') {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+  }
+  if (e.key === 'n' || e.key === 'N') toggleDrawer()
+})
+
+const NOTES_KEY = '360md-m3-notes'
+const STATE_KEY = '360md-m3-state'
+
+function updateNotesBtn() {
+  const ta  = document.getElementById('meeting-notes-ta')
+  const has = ta && ta.value.trim().length > 0
+  document.getElementById('notes-btn').classList.toggle('has-notes', has)
+}
+
+function toggleDrawer() {
+  const drawer  = document.getElementById('notes-drawer')
+  const overlay = document.getElementById('notes-overlay')
+  const isOpen  = drawer.classList.toggle('open')
+  overlay.classList.toggle('open', isOpen)
+  if (isOpen) document.getElementById('meeting-notes-ta')?.focus()
+}
+
+document.getElementById('meeting-notes-ta').addEventListener('input', function () {
+  localStorage.setItem(NOTES_KEY, this.value)
+  updateNotesBtn()
+})
+
+function save() {
+  localStorage.setItem(STATE_KEY, JSON.stringify({ cur, step }))
+}
+
+function load() {
+  const saved = localStorage.getItem(NOTES_KEY)
+  if (saved) {
+    const ta = document.getElementById('meeting-notes-ta')
+    if (ta) ta.value = saved
+  }
+  updateNotesBtn()
+  try {
+    const s = JSON.parse(localStorage.getItem(STATE_KEY) || '{}')
+    if (s.cur != null) {
+      cur  = s.cur
+      step = s.step || 0
+      slides.forEach((sl, i) => {
+        sl.classList.toggle('active', i === cur)
+        revealStep(i, i === cur ? step : 0)
+      })
+      dots.forEach((d, i) => d.classList.toggle('active', i === cur))
+      counter.textContent = `${cur + 1} / ${slides.length}`
+    }
+  } catch {}
+}
+
+load()
+</script>
+</body>
+</html>
